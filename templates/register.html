@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="margin-top: 40px;">
+    
+    <div class="form-container" style="background: white; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h2 style="text-align: center; color: #176B45; margin-bottom: 20px;">Vendor Registration Form</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 30px;">Fill this form to register yourself in the Street Vendor Digital Registry.</p>
+
+        <!-- enctype is crucial for file uploads -->
+        <form action="/register" method="POST" enctype="multipart/form-data">
+            
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Full Name *</label>
+                <!-- minlength ensures name is at least 3 characters -->
+                <input type="text" name="name" required minlength="3" placeholder="Enter your full name" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Phone Number *</label>
+                <!-- pattern ensures exactly 10 digits -->
+                <input type="tel" name="phone" required pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number" placeholder="Enter 10-digit mobile number" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Business Type *</label>
+                <select name="business_type" required style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px;">
+                    <option value="" disabled selected>Select your business type</option>
+                    <option value="Food & Beverages">Food & Beverages</option>
+                    <option value="Handicrafts">Handicrafts</option>
+                    <option value="Clothing & Accessories">Clothing & Accessories</option>
+                    <option value="Services (Repair, etc.)">Services (Repair, etc.)</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Full Address *</label>
+                <textarea name="address" rows="3" required placeholder="Enter your vending location/address" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; font-family: inherit;"></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Upload Photo *</label>
+                <input type="file" name="photo" accept="image/*" required style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; background: white;">
+            </div>
+
+            <button type="submit" style="width: 100%; background: #FF9933; color: white; padding: 15px; border: none; border-radius: 5px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s;">
+                Submit Registration
+            </button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
