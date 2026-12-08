@@ -1,24 +1,29 @@
 {% extends "base.html" %}
+{% block title %}Government Schemes{% endblock %}
 
 {% block content %}
-<div class="container" style="margin-top: 40px; max-width: 1100px; margin-left: auto; margin-right: auto; padding: 0 20px;">
-    
-    <h2 style="text-align: center; color: #176B45; margin-bottom: 10px; font-size: 32px;">Government Schemes for Street Vendors</h2>
-    <p style="text-align: center; margin-bottom: 40px; color: #555; font-size: 16px;">Explore the initiatives by the Ministry of Housing and Urban Affairs.</p>
+<div class="schemes-header" style="text-align: center; margin-bottom: 3rem;">
+    <h2 style="color: var(--primary-color);">Government Schemes for Vendors</h2>
+    <p style="color: var(--text-light);">Explore the benefits and financial support provided by the government for registered street vendors.</p>
+</div>
 
-    <!-- Scheme 1 -->
-    <div style="background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 6px solid #FF9933; margin-bottom: 25px;">
-        <h3 style="color: #176B45; margin-bottom: 15px; font-size: 22px;">1. Support to Urban Street Vendors (SUSV)</h3>
-        <p style="margin-bottom: 10px; line-height: 1.6; font-size: 16px; color: #333;"><strong>Objective:</strong> To provide social security, skill development, and credit to street vendors.</p>
-        <p style="margin-bottom: 0; line-height: 1.6; font-size: 16px; color: #333;"><strong>Benefits:</strong> Identity cards, vending certificates, and access to designated vending zones.</p>
+<div class="vendor-grid">
+    <div class="vendor-card">
+        <h3>PM SVANidhi Scheme</h3>
+        <p style="margin-bottom: 1.5rem;">Micro-loans up to ₹50,000 to help street vendors resume their businesses post-COVID-19.</p>
+        <a href="/schemes/svanidhi" class="btn btn-secondary" style="display: inline-block;">Learn More</a>
     </div>
 
-    <!-- Scheme 2 -->
-    <div style="background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 6px solid #FF9933; margin-bottom: 25px;">
-        <h3 style="color: #176B45; margin-bottom: 15px; font-size: 22px;">2. PM SVANidhi (PM Street Vendor's AtmaNirbhar Nidhi)</h3>
-        <p style="margin-bottom: 10px; line-height: 1.6; font-size: 16px; color: #333;"><strong>Objective:</strong> To provide affordable working capital loans to street vendors.</p>
-        <p style="margin-bottom: 0; line-height: 1.6; font-size: 16px; color: #333;"><strong>Benefits:</strong> Initial loan of ₹10,000, then ₹20,000, and ₹50,000 on timely repayment. Also includes cashback for digital transactions.</p>
+    <div class="vendor-card">
+        <h3>Ayushman Bharat</h3>
+        <p style="margin-bottom: 1.5rem;">Health insurance coverage of ₹5 Lakh per family per year for secondary and tertiary care hospitalization.</p>
+        <a href="/schemes/ayushman" class="btn btn-secondary" style="display: inline-block;">Learn More</a>
     </div>
 
+    <div class="vendor-card">
+        <h3>SWSS Scheme 2024</h3>
+        <p style="margin-bottom: 1.5rem;">Social Welfare Support Scheme providing direct financial aid and digital literacy training to urban vendors.</p>
+        <a href="/schemes/swss" class="btn btn-secondary" style="display: inline-block;">Learn More</a>
+    </div>
 </div>
 {% endblock %}

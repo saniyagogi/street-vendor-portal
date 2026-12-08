@@ -1,76 +1,51 @@
 {% extends "base.html" %}
 
 {% block content %}
-
-<!-- Hero Banner Section -->
-<section style="background: linear-gradient(135deg, #176B45 0%, #28a745 100%); color: white; padding: 80px 20px; text-align: center;">
-    <div style="max-width: 800px; margin: 0 auto;">
-        <h1 style="font-size: 42px; margin-bottom: 15px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">
-            Empowering Urban Street Vendors
-        </h1>
-        <p style="font-size: 18px; margin-bottom: 30px; opacity: 0.9; line-height: 1.6;">
-            Official Digital Registry & Support Portal under DAY-NULM (SUSV). Register yourself, get your digital ID card, and explore government schemes.
-        </p>
-        <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
-            <a href="/register" style="background: #FF9933; color: white; padding: 14px 30px; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.3s;">Register as Vendor</a>
-            <a href="/vendors" style="background: white; color: #176B45; padding: 14px 30px; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.3s;">View Directory</a>
+<!-- HERO SECTION -->
+<div class="hero-section">
+    <div class="hero-text">
+        <h2>Empowering Urban Street Vendors</h2>
+        <p>Official Digital Registry & Support Portal under SWSS Scheme 2024. Apply, access govt. schemes, and manage your business online.</p>
+        <div class="hero-buttons">
+            <a href="/register" class="btn btn-primary">Register Now</a>
+            <a href="/vendors" class="btn btn-secondary">View Directory</a>
         </div>
     </div>
-</section>
-
-<!-- Features Section (3 Cards) -->
-<div class="container" style="margin-top: -40px; position: relative; z-index: 10;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
-        
-        <!-- Card 1 -->
-        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; border-top: 5px solid #176B45;">
-            <div style="font-size: 40px; margin-bottom: 15px;">📝</div>
-            <h3 style="color: #176B45; margin-bottom: 10px; font-size: 20px;">Digital ID Card</h3>
-            <p style="color: #666; line-height: 1.6; font-size: 15px;">Register to get your official vending certificate and a printable digital identity card.</p>
-        </div>
-
-        <!-- Card 2 -->
-        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; border-top: 5px solid #FF9933;">
-            <div style="font-size: 40px; margin-bottom: 15px;">💰</div>
-            <h3 style="color: #176B45; margin-bottom: 10px; font-size: 20px;">Financial Support</h3>
-            <p style="color: #666; line-height: 1.6; font-size: 15px;">Get access to micro-loans and financial assistance under the PM SVANidhi scheme.</p>
-        </div>
-
-        <!-- Card 3 -->
-        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; border-top: 5px solid #176B45;">
-            <div style="font-size: 40px; margin-bottom: 15px;">📍</div>
-            <h3 style="color: #176B45; margin-bottom: 10px; font-size: 20px;">Vending Zones</h3>
-            <p style="color: #666; line-height: 1.6; font-size: 15px;">Find designated vending zones and safe spaces allocated by the municipal corporation.</p>
-        </div>
-
+    <div class="hero-image">
+        <img src="{{ url_for('static', filename='uploads/hero.jpg') }}" alt="Street Vendor Hero Image">
     </div>
 </div>
 
-<!-- How it works Section -->
-<div class="container" style="margin-top: 60px; margin-bottom: 60px;">
-    <h2 style="text-align: center; color: #176B45; margin-bottom: 40px; font-size: 28px;">How It Works?</h2>
+<!-- NEW: FEATURED CATEGORIES SECTION -->
+<div style="margin-top: 4rem; text-align: center;">
+    <h2 style="color: var(--primary-color); font-size: 2rem; margin-bottom: 0.5rem;">Featured Vendor Categories</h2>
+    <p style="color: var(--text-light); margin-bottom: 2rem;">Explore the diverse range of businesses in our registry.</p>
     
-    <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 20px; text-align: center;">
+    <!-- This grid will hold the 4 images automatically -->
+    <div class="featured-grid">
+        <!-- Image 1 -->
+        <div class="featured-card">
+            <img src="{{ url_for('static', filename='uploads/food.jpg') }}" alt="Street Food">
+            <h3>Street Food</h3>
+        </div>
         
-        <div style="flex: 1; min-width: 200px;">
-            <div style="width: 60px; height: 60px; background: #e8f5e9; color: #176B45; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; margin: 0 auto 15px auto;">1</div>
-            <h4 style="margin-bottom: 10px; color: #333;">Fill the Form</h4>
-            <p style="color: #666; font-size: 14px;">Provide your name, business details, and upload a photo.</p>
+        <!-- Image 2 -->
+        <div class="featured-card">
+            <img src="{{ url_for('static', filename='uploads/clothing.jpg') }}" alt="Clothing & Apparel">
+            <h3>Clothing & Apparel</h3>
         </div>
-
-        <div style="flex: 1; min-width: 200px;">
-            <div style="width: 60px; height: 60px; background: #fff3e0; color: #FF9933; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; margin: 0 auto 15px auto;">2</div>
-            <h4 style="margin-bottom: 10px; color: #333;">Admin Verification</h4>
-            <p style="color: #666; font-size: 14px;">Our team verifies your details for authenticity.</p>
+        
+        <!-- Image 3 -->
+        <div class="featured-card">
+            <img src="{{ url_for('static', filename='uploads/corn.jpg.jpg') }}" alt="Local Produce">
+            <h3>Local Produce</h3>
         </div>
-
-        <div style="flex: 1; min-width: 200px;">
-            <div style="width: 60px; height: 60px; background: #e8f5e9; color: #176B45; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; margin: 0 auto 15px auto;">3</div>
-            <h4 style="margin-bottom: 10px; color: #333;">Get Your ID</h4>
-            <p style="color: #666; font-size: 14px;">Once approved, view and print your official digital ID card.</p>
+        
+        <!-- Image 4 (Using Hero image again as an example) -->
+        <div class="featured-card">
+            <img src="{{ url_for('static', filename='uploads/hero.jpg') }}" alt="General Vendors">
+            <h3>General Vendors</h3>
         </div>
-
     </div>
 </div>
-
 {% endblock %}

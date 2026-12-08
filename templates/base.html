@@ -3,122 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Street Vendor Digital Registry</title>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --primary-color: #176B45; /* Official Green */
-            --secondary-color: #FF9933; /* Saffron accent */
-            --bg-color: #f4f7f6;
-            --text-color: #333;
-            --white: #ffffff;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        main { 
-            flex: 1; 
-            padding-bottom: 40px; 
-        }
-
-        /* Navbar Styling */
-        .navbar {
-            background-color: var(--primary-color);
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        .navbar .logo {
-            color: var(--white);
-            font-size: 20px;
-            font-weight: 700;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .nav-links {
-            list-style: none;
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .nav-links a {
-            color: var(--white);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 15px;
-            white-space: nowrap;
-            transition: 0.3s;
-        }
-
-        .nav-links a:hover {
-            color: var(--secondary-color);
-        }
-
-        /* Container for pages */
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* Footer Styling */
-        footer {
-            text-align: center;
-            padding: 20px;
-            background-color: #222;
-            color: #aaa;
-            font-size: 14px;
-            margin-top: auto;
-        }
-    </style>
+    <title>{% block title %}Vendor Registry Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-store"></i> Vendor Registry Portal</h1>
+            <p>Empowering Urban Street Vendors Through Digital Services</p>
+        </div>
+    </header>
 
-    <!-- Navbar -->
-    <nav class="navbar">
-        <a href="/" class="logo">🏛️ Vendor Registry Portal</a>
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/vendors">Vendor Directory</a></li>
-            <li><a href="/schemes">Govt. Schemes</a></li>
-            <li><a href="/register">Register Now</a></li>
-            <li><a href="/contact">Help & Support</a></li>
-            <!-- Naya Admin Link -->
-            <li><a href="/admin_login" style="color: #FF9933;">Admin Login</a></li>
-        </ul>
+    <nav>
+        <a href="/"><i class="fas fa-home"></i> Home</a>
+        <a href="/vendors"><i class="fas fa-list"></i> Vendor Directory</a>
+        <a href="/schemes"><i class="fas fa-file-contract"></i> Govt. Schemes</a>
+        <a href="/register"><i class="fas fa-user-plus"></i> Register Now</a>
+        <a href="/contact"><i class="fas fa-envelope"></i> Help & Support</a>
+        <a href="/admin_login" style="color: #64748b;"><i class="fas fa-user-shield"></i> Admin Login</a>
     </nav>
 
-    <!-- Dynamic Content Area -->
-    <main>
-        {% block content %}
-        {% endblock %}
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div style="padding: 1rem; margin-bottom: 1rem; border-radius: 6px; font-weight: bold; 
+                                background-color: {% if category == 'error' %}#fee2e2; color: #991b1b;{% else %}#dcfce3; color: #166534;{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
     </main>
 
-    <!-- Footer -->
     <footer>
-        <p>&copy; 2024 Street Vendor Digital Registry Portal | Support to Urban Street Vendors (SUSV)</p>
+        <p>&copy; 2024 Street Vendor Digital Registry. All rights reserved.</p>
     </footer>
-
 </body>
 </html>

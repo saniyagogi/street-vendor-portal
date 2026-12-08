@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ scheme_name }}{% endblock %}
+
+{% block content %}
+<div style="background: white; padding: 3rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto; margin-top: 2rem;">
+    <h2 style="color: var(--primary-color); margin-bottom: 1rem; font-size: 2rem;">{{ scheme_name }}</h2>
+    <p style="color: var(--text-main); font-size: 1.1rem; margin-bottom: 2rem; line-height: 1.8;">{{ description }}</p>
+    <h3 style="margin-bottom: 1rem; border-bottom: 2px solid #eee; padding-bottom: 0.5rem; color: var(--text-main);">How to Apply</h3>
+    <ul style="margin-left: 1.5rem; margin-bottom: 2rem; color: var(--text-light); line-height: 1.8;">
+        <li>Ensure you are registered in the Vendor Registry Portal.</li>
+        <li>Visit your nearest Municipal Office with your registration ID.</li>
+        <li>Submit the required documents (ID proof, Vendor Certificate).</li>
+    </ul>
+    <a href="/schemes" class="btn btn-secondary">← Back to Schemes</a>
+</div>
+{% endblock %}

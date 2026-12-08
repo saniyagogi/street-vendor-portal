@@ -1,209 +1,165 @@
-from flask import Flask, render_template, request, redirect, url_for, send_from_directory, session
+from flask import Flask, render_template, request, redirect, url_for, session, flash
+import csv
 import os
 from werkzeug.utils import secure_filename
-import sqlite3
 
 app = Flask(__name__)
-app.secret_key = 'super_secret_admin_key_123'
+app.secret_key = 'super_secret_admin_key_2024' 
 
-DATABASE = 'vendors.db'
-ADMIN_USERNAME = 'admin'
-ADMIN_PASSWORD = 'admin123'
+CSV_FILE = 'vendors.csv'
+UPLOAD_FOLDER = os.path.join('static', 'uploads')
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
-def get_db_connection():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    return conn
+# Ensure CSV has correct headers (Added Status)
+if not os.path.exists(CSV_FILE):
+    with open(CSV_FILE, mode='w', newline='') as file:
+        writer = csv.writer(file)
+        writer.writerow(['Name', 'Stall Name', 'Location', 'Contact', 'Image', 'Status'])
 
-def init_db():
-    conn = get_db_connection()
-    # Vendors Table
-    conn.execute('''
-        CREATE TABLE IF NOT EXISTS vendors (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            vendor_id TEXT NOT NULL,
-            name TEXT NOT NULL,
-            phone TEXT,
-            business TEXT,
-            address TEXT,
-            photo_url TEXT,
-            status TEXT DEFAULT 'Pending'
-        )
-    ''')
-    # Messages Table
-    conn.execute('''
-        CREATE TABLE IF NOT EXISTS messages (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            email TEXT NOT NULL,
-            message TEXT NOT NULL,
-            date_sent TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-    conn.commit()
-    conn.close()
+def read_vendors():
+    vendor_list = []
+    with open(CSV_FILE, mode='r') as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            clean_row = {k: (v.strip() if isinstance(v, str) else "") for k, v in row.items() if k}
+            vendor_list.append(clean_row)
+    return vendor_list
 
-with app.app_context():
-    init_db()
+def write_vendors(vendors):
+    with open(CSV_FILE, mode='w', newline='') as file:
+        fieldnames = ['Name', 'Stall Name', 'Location', 'Contact', 'Image', 'Status']
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(vendors)
 
-app.config['UPLOAD_FOLDER'] = 'uploads'
-os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-
-# ================= ROUTES =================
-
+# --- PUBLIC ROUTES ---
 @app.route('/')
 def index():
     return render_template('index.html')
 
-@app.route('/vendors')
-def vendors():
-    search_query = request.args.get('search', '').lower()
-    conn = get_db_connection()
-    if search_query:
-        vendors_data = conn.execute(
-            "SELECT * FROM vendors WHERE (LOWER(name) LIKE ? OR LOWER(business) LIKE ?) AND status = 'Approved'", 
-            ('%' + search_query + '%', '%' + search_query + '%')
-        ).fetchall()
-    else:
-        vendors_data = conn.execute("SELECT * FROM vendors WHERE status = 'Approved' ORDER BY id DESC").fetchall()
-    conn.close()
-    return render_template('vendors.html', vendors=vendors_data)
+@app.route('/about')
+def about():
+    return render_template('about.html')
 
-@app.route('/register', methods=['GET', 'POST'])
-def register():
-    if request.method == 'POST':
-        name = request.form.get('name')
-        phone = request.form.get('phone')
-        business = request.form.get('business_type')
-        address = request.form.get('address')
-        
-        photo_file = request.files.get('photo')
-        if photo_file and photo_file.filename != '':
-            filename = secure_filename(photo_file.filename)
-            photo_file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-            photo_url = f"/uploads/{filename}"
-        else:
-            photo_url = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
-
-        conn = get_db_connection()
-        
-        vendor_id = "VND-001"
-        last_vendor = conn.execute('SELECT vendor_id FROM vendors ORDER BY id DESC LIMIT 1').fetchone()
-        if last_vendor:
-            last_id_str = last_vendor['vendor_id']
-            try:
-                vendor_id = f"VND-{int(last_id_str.split('-')[1]) + 1:03d}"
-            except:
-                pass
-
-        conn.execute('INSERT INTO vendors (vendor_id, name, phone, business, address, photo_url, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                     (vendor_id, name, phone, business, address, photo_url, 'Pending'))
-        conn.commit()
-        conn.close()
-        
-        return redirect(url_for('index'))
-
-    return render_template('register.html')
-
-@app.route('/uploads/<filename>')
-def uploaded_file(filename):
-    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
-
-@app.route('/vendor/<vendor_id>')
-def vendor_profile(vendor_id):
-    conn = get_db_connection()
-    vendor = conn.execute('SELECT * FROM vendors WHERE vendor_id = ?', (vendor_id,)).fetchone()
-    conn.close()
-    if vendor is None:
-        return "Vendor Not Found", 404
-    return render_template('profile.html', vendor=vendor)
+@app.route('/contact')
+def contact():
+    return render_template('contact.html')
 
 @app.route('/schemes')
 def schemes():
     return render_template('schemes.html')
 
-# Contact Route (Updated for Messages)
-@app.route('/contact', methods=['GET', 'POST'])
-def contact():
+@app.route('/register', methods=['GET', 'POST'])
+def register():
     if request.method == 'POST':
         name = request.form.get('name')
-        email = request.form.get('email')
-        message = request.form.get('message')
+        stall_name = request.form.get('stall_name')
+        location = request.form.get('location')
+        contact = request.form.get('contact')
         
-        conn = get_db_connection()
-        conn.execute('INSERT INTO messages (name, email, message) VALUES (?, ?, ?)', 
-                     (name, email, message))
-        conn.commit()
-        conn.close()
+        file = request.files.get('vendor_image')
+        filename = "default.jpg"
         
-        # Simple success message
-        return "<h2 style='text-align:center; margin-top:50px; font-family:sans-serif;'>Message Sent Successfully! <br><br><a href='/contact' style='color: #176B45;'>Go Back</a></h2>"
+        if file and file.filename != '':
+            filename = secure_filename(file.filename)
+            filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+            file.save(filepath)
         
-    return render_template('contact.html')
+        # New vendors are 'Pending' by default
+        with open(CSV_FILE, mode='a', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow([name, stall_name, location, contact, filename, 'Pending'])
+            
+        return redirect(url_for('vendors'))
+        
+    return render_template('register.html')
 
-# ================= ADMIN ROUTES =================
+@app.route('/vendors')
+def vendors():
+    # Only show APPROVED vendors to the public
+    all_vendors = read_vendors()
+    approved_vendors = [v for v in all_vendors if v.get('Status') == 'Approved']
+    return render_template('vendors.html', vendors=approved_vendors)
 
+# --- SCHEME DETAIL ROUTES ---
+@app.route('/schemes/svanidhi')
+def scheme_svanidhi():
+    return render_template('scheme_details.html', scheme_name="PM SVANidhi Scheme", description="Micro-loans up to ₹50,000 to help street vendors resume their businesses post-COVID-19.")
+
+@app.route('/schemes/ayushman')
+def scheme_ayushman():
+    return render_template('scheme_details.html', scheme_name="Ayushman Bharat", description="Health insurance coverage of ₹5 Lakh per family per year for secondary and tertiary care hospitalization.")
+
+@app.route('/schemes/swss')
+def scheme_swss():
+    return render_template('scheme_details.html', scheme_name="SWSS Scheme 2024", description="Social Welfare Support Scheme providing direct financial aid and digital literacy training to urban vendors.")
+
+# --- ADMIN ROUTES ---
 @app.route('/admin_login', methods=['GET', 'POST'])
 def admin_login():
+    if 'admin_logged_in' in session:
+        return redirect(url_for('admin_dashboard'))
+        
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
         
-        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
-            session['is_admin'] = True
+        if username == 'admin' and password == 'admin123':
+            session['admin_logged_in'] = True
             return redirect(url_for('admin_dashboard'))
         else:
-            return render_template('login.html', error="Invalid Credentials!")
+            flash('Invalid credentials. Please try again.', 'error')
             
-    return render_template('login.html')
+    return render_template('admin_login.html')
 
-@app.route('/admin')
+@app.route('/admin_dashboard')
 def admin_dashboard():
-    if not session.get('is_admin'):
+    if 'admin_logged_in' not in session:
+        flash('Please log in to access the admin area.', 'error')
         return redirect(url_for('admin_login'))
         
-    conn = get_db_connection()
-    vendors_data = conn.execute("SELECT * FROM vendors ORDER BY id DESC").fetchall()
-    messages_data = conn.execute("SELECT * FROM messages ORDER BY id DESC").fetchall()
-    
-    total_vendors = len(vendors_data)
-    pending_count = sum(1 for v in vendors_data if v['status'] == 'Pending')
-    approved_count = sum(1 for v in vendors_data if v['status'] == 'Approved')
-    
-    conn.close()
-    
-    return render_template('admin.html', vendors=vendors_data, total=total_vendors, pending=pending_count, approved=approved_count, messages=messages_data)
+    # Show ALL vendors to admin
+    all_vendors = read_vendors()
+    return render_template('admin_dashboard.html', vendors=all_vendors)
 
-@app.route('/approve_vendor/<int:id>', methods=['POST'])
-def approve_vendor(id):
-    if not session.get('is_admin'): return redirect(url_for('admin_login'))
-    conn = get_db_connection()
-    conn.execute("UPDATE vendors SET status = 'Approved' WHERE id = ?", (id,))
-    conn.commit()
-    conn.close()
+@app.route('/approve/<int:index>')
+def approve_vendor(index):
+    if 'admin_logged_in' not in session: return redirect(url_for('admin_login'))
+    
+    vendors = read_vendors()
+    if 0 <= index < len(vendors):
+        vendors[index]['Status'] = 'Approved'
+        write_vendors(vendors)
+        flash('Vendor Approved successfully!', 'success')
     return redirect(url_for('admin_dashboard'))
 
-@app.route('/reject_vendor/<int:id>', methods=['POST'])
-def reject_vendor(id):
-    if not session.get('is_admin'): return redirect(url_for('admin_login'))
-    conn = get_db_connection()
-    conn.execute("UPDATE vendors SET status = 'Rejected' WHERE id = ?", (id,))
-    conn.commit()
-    conn.close()
+@app.route('/reject/<int:index>')
+def reject_vendor(index):
+    if 'admin_logged_in' not in session: return redirect(url_for('admin_login'))
+    
+    vendors = read_vendors()
+    if 0 <= index < len(vendors):
+        vendors[index]['Status'] = 'Rejected'
+        write_vendors(vendors)
+        flash('Vendor Rejected.', 'error')
     return redirect(url_for('admin_dashboard'))
 
-@app.route('/delete_vendor/<int:id>', methods=['POST'])
-def delete_vendor(id):
-    if not session.get('is_admin'): return redirect(url_for('admin_login'))
-    conn = get_db_connection()
-    conn.execute('DELETE FROM vendors WHERE id = ?', (id,))
-    conn.commit()
-    conn.close()
+@app.route('/delete/<int:index>')
+def delete_vendor(index):
+    if 'admin_logged_in' not in session: return redirect(url_for('admin_login'))
+    
+    vendors = read_vendors()
+    if 0 <= index < len(vendors):
+        # Optionally: delete the image file here
+        vendors.pop(index)
+        write_vendors(vendors)
+        flash('Vendor Deleted permanently.', 'error')
     return redirect(url_for('admin_dashboard'))
 
-@app.route('/logout')
-def logout():
-    session.pop('is_admin', None)
+@app.route('/admin_logout')
+def admin_logout():
+    session.pop('admin_logged_in', None)
+    flash('You have been logged out.', 'success')
     return redirect(url_for('index'))
 
 if __name__ == '__main__':
